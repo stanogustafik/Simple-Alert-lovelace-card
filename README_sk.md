@@ -34,7 +34,7 @@ popup:
 | `trigger` | `condition` (predvolené) alebo `change`. |
 | `state` | Stav alebo zoznam stavov (`"on"`, `["open", "tilted"]`). Nedá sa kombinovať s `above`/`below`. |
 | `above`, `below` | Číselné prahy, porovnanie je ostré (rovnosť nespúšťa). Dajú sa použiť spolu. |
-| `message` | Text. Premenné `{state}` (s jednotkou), `{value}`, `{name}`, `{attr:názov}`. Bez textu sa ukáže názov a stav. Vkladá sa vždy ako text, nie HTML. |
+| `message` | Text. Premenné `{state}` (s jednotkou), `{value}`, `{name}`, `{attr:názov}`. Hodnoty inej entity: `{entity:sensor.x}` (s jednotkou), `{entity:sensor.x:value}`, `{entity:sensor.x:name}`, `{entity:sensor.x:attr:názov}`; aktualizujú sa naživo. Bez textu sa ukáže názov a stav. Vkladá sa vždy ako text, nie HTML. |
 | `style` | Pripravená farba: `error` (predvolené), `warning`, `info`, `success`. |
 | `color` | Vlastná CSS farba alebo premenná témy, prebije `style`. Farba textu sa volí automaticky podľa jasu pozadia. |
 | `icon` | Napr. `mdi:water-alert`. |

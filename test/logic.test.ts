@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { conditionMet, validateConfig, ConfigError } from "../src/logic/condition";
-import { renderMessage } from "../src/logic/template";
+import { referencedEntities, renderMessage } from "../src/logic/template";
 import { AlertEngine, type Storage, type Clock } from "../src/logic/engine";
 import type { AlertConfig } from "../src/logic/types";
 
@@ -43,6 +43,23 @@ describe("validateConfig", () => {
     expect(() => validateConfig({ entity: "sensor.a", state: "x", above: 1 })).toThrow(/state_and_threshold/);
     expect(() => validateConfig({ entity: "sensor.a" })).toThrow(/condition_required/);
     expect(() => validateConfig({ entity: "sensor.a", trigger: "change" })).not.toThrow();
+  });
+});
+
+describe("entity placeholders", () => {
+  const other = e("1:25", { friendly_name: "Time left", unit_of_measurement: "h", eta: "soon" });
+  const lookup = (id: string) => (id === "sensor.left" ? other : undefined);
+  const ctx = { entity: e("run"), name: "n", lookup };
+  it("renders state, value, name and attr of another entity", () => {
+    expect(renderMessage("{entity:sensor.left}", ctx)).toBe("1:25 h");
+    expect(renderMessage("{entity:sensor.left:value}|{entity:sensor.left:name}|{entity:sensor.left:attr:eta}", ctx)).toBe("1:25|Time left|soon");
+  });
+  it("is empty for a missing entity and leaves the name as id", () => {
+    expect(renderMessage("[{entity:sensor.nope}]", ctx)).toBe("[]");
+    expect(renderMessage("{entity:sensor.nope:name}", ctx)).toBe("sensor.nope");
+  });
+  it("lists referenced entities", () => {
+    expect(referencedEntities("{entity:sensor.left} {entity:sensor.left:value} {state} {entity:light.a:attr:x}")).toEqual(["sensor.left", "light.a"]);
   });
 });
 

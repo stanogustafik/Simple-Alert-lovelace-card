@@ -34,7 +34,7 @@ popup:
 | `trigger` | `condition` (default) or `change`. |
 | `state` | A state or a list of states (`"on"`, `["open", "tilted"]`). Cannot be combined with `above`/`below`. |
 | `above`, `below` | Numeric thresholds; the comparison is strict (equality does not trigger). They can be used together. |
-| `message` | Text. Variables: `{state}` (with unit), `{value}`, `{name}`, `{attr:name}`. Without it the entity name and state are shown. Always inserted as text, never as HTML. |
+| `message` | Text. Variables: `{state}` (with unit), `{value}`, `{name}`, `{attr:name}`. Values of another entity: `{entity:sensor.x}` (with unit), `{entity:sensor.x:value}`, `{entity:sensor.x:name}`, `{entity:sensor.x:attr:name}`; they update live. Without it the entity name and state are shown. Always inserted as text, never as HTML. |
 | `style` | Preset colour: `error` (default), `warning`, `info`, `success`. |
 | `color` | Custom CSS colour or theme variable; overrides `style`. Text colour is picked automatically from the background brightness. |
 | `icon` | E.g. `mdi:water-alert`. |
@@ -106,3 +106,16 @@ npm run build   # dist/simple-alert-card.js
 ```
 
 The display and snooze logic lives in `src/logic/`, is independent of the UI and is covered by tests with a fake clock.
+
+### Example: alert on one sensor, show another
+
+```yaml
+type: custom:simple-alert-card
+entity: sensor.dishwasher_operation_state
+state: run
+message: "Dishwasher finishes in: {entity:sensor.dishwasher_time_remaining}"
+style: warning
+tap_action: navigate
+popup:
+  navigate_path: /lovelace-basic/kitchen
+```
