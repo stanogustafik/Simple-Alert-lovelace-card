@@ -3,6 +3,8 @@ import { fireEvent, hassLang, type Hass } from "./hass";
 import { localizer } from "./localize";
 import { playSound } from "./sound";
 import type { AlertConfig } from "./logic/types";
+import { buildPlaceholder, insertAt, type InsertKind } from "./logic/insert";
+import { renderMessage } from "./logic/template";
 
 const BINARY_DOMAINS = ["binary_sensor", "switch", "light", "input_boolean"];
 
@@ -20,10 +22,27 @@ export class SimpleAlertCardEditor extends LitElement {
   static properties = {
     hass: { attribute: false },
     _config: { state: true },
+    _insOpen: { state: true },
+    _insEntity: { state: true },
+    _insKind: { state: true },
+    _insAttr: { state: true },
   };
 
   declare hass?: Hass;
   declare _config?: AlertConfig;
+  declare _insOpen: boolean;
+  declare _insEntity: string;
+  declare _insKind: InsertKind;
+  declare _insAttr: string;
+  private _sel?: { start: number; end: number };
+
+  constructor() {
+    super();
+    this._insOpen = false;
+    this._insEntity = "";
+    this._insKind = "state";
+    this._insAttr = "";
+  }
 
   setConfig(config: AlertConfig): void {
     this._config = config;
@@ -188,8 +207,59 @@ export class SimpleAlertCardEditor extends LitElement {
     if (!numeric && BINARY_DOMAINS.includes(domain)) next.state = "on";
   }
 
+  /** Remembers the cursor of the Text input so the placeholder is inserted where the user was typing. */
+  private _trackCursor = (ev: Event): void => {
+    const el = ev.composedPath()[0] as HTMLInputElement | undefined;
+    if (!el || (el.localName !== "input" && el.localName !== "textarea")) return;
+    if (el.value !== (this._config?.message ?? "")) return;
+    if (el.selectionStart !== null) this._sel = { start: el.selectionStart, end: el.selectionEnd ?? el.selectionStart };
+  };
+
+  private _insertSchema(): Schema[] {
+    const t = this._t;
+    const opt = (value: string, k: string) => ({ value, label: t(k) });
+    return [
+      { name: "entity", selector: { entity: {} } },
+      { name: "kind", selector: { select: { mode: "dropdown", options: [opt("state", "e_insert_state"), opt("value", "e_insert_value"), opt("name", "e_insert_name"), opt("attr", "e_insert_attr")] } } },
+      ...(this._insKind === "attr" ? [{ name: "attr", selector: { text: {} } }] : []),
+    ];
+  }
+
+  private _insertLabels = (s: { name: string }): string =>
+    this._t(({ entity: "e_insert_entity", kind: "e_insert_what", attr: "e_insert_attr_name" } as Record<string, string>)[s.name] ?? s.name);
+
+  private _onInsertChange = (ev: CustomEvent<{ value: Record<string, string> }>): void => {
+    ev.stopPropagation();
+    const v = ev.detail.value;
+    this._insEntity = v.entity ?? "";
+    this._insKind = (v.kind as InsertKind) ?? "state";
+    this._insAttr = v.attr ?? "";
+  };
+
+  private _doInsert = (): void => {
+    if (!this._config || !this._insEntity) return;
+    if (this._insKind === "attr" && !this._insAttr.trim()) return;
+    const ph = buildPlaceholder(this._insEntity, this._insKind, this._insAttr);
+    const cur = this._config.message ?? "";
+    const r = insertAt(cur, ph, this._sel?.start, this._sel?.end);
+    this._sel = { start: r.cursor, end: r.cursor };
+    const next: AlertConfig = { ...this._config, message: r.text };
+    this._config = next;
+    fireEvent(this, "config-changed", { config: next });
+  };
+
+  private _previewText(): string {
+    const c = this._config!;
+    const ent = c.entity ? this.hass?.states[c.entity] : undefined;
+    const fn = ent?.attributes.friendly_name;
+    const name = typeof fn === "string" ? fn : (c.entity ?? "");
+    if (!c.message) return "";
+    return renderMessage(c.message, { entity: ent, name, lookup: (id) => this.hass?.states[id] });
+  }
+
   protected render() {
     if (!this._config || !this.hass) return nothing;
+    const preview = this._previewText();
     return html`
       <ha-form
         .hass=${this.hass}
@@ -197,7 +267,26 @@ export class SimpleAlertCardEditor extends LitElement {
         .schema=${this._schema()}
         .computeLabel=${this._labels}
         @value-changed=${this._onChange}
+        @focusout=${this._trackCursor}
+        @keyup=${this._trackCursor}
+        @click=${this._trackCursor}
       ></ha-form>
+      ${preview
+        ? html`<div class="preview"><span class="plabel">${this._t("e_preview")}</span> ${preview}</div>`
+        : nothing}
+      <button class="test" @click=${() => (this._insOpen = !this._insOpen)}>${this._t("e_insert")}</button>
+      ${this._insOpen
+        ? html`<div class="insert">
+            <ha-form
+              .hass=${this.hass}
+              .data=${{ entity: this._insEntity, kind: this._insKind, attr: this._insAttr }}
+              .schema=${this._insertSchema()}
+              .computeLabel=${this._insertLabels}
+              @value-changed=${this._onInsertChange}
+            ></ha-form>
+            <button class="test" @click=${this._doInsert}>${this._t("e_insert_btn")}</button>
+          </div>`
+        : nothing}
       <button class="test" @click=${() => playSound(this._config?.sound_url, this._config?.sound_volume ?? 0.4)}>
         ${this._t("e_test_sound")}
       </button>
@@ -205,6 +294,21 @@ export class SimpleAlertCardEditor extends LitElement {
   }
 
   static styles = css`
+    .preview {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--secondary-background-color);
+      color: var(--primary-text-color);
+      overflow-wrap: anywhere;
+    }
+    .plabel {
+      font-size: 0.75em;
+      opacity: 0.7;
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+    .insert { margin-top: 8px; }
     .test {
       margin-top: 12px;
       min-height: 40px;

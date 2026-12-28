@@ -59,6 +59,10 @@ The UI language follows your Home Assistant language: English by default, Slovak
 - **Dashboard edit mode:** the banner is always visible so you can see, select and edit it. It is drawn as it would look when active, with a small "Preview" label, plays no sound and is not interactive.
 - A missing entity does not break the card; it shows "Entity not found". An invalid configuration prints a clear error.
 
+### Editor: insert a value
+
+In the visual editor, under the Text field, the **Insert value** button lets you pick an entity and what to insert (state with unit, value, name or attribute); the matching `{entity:...}` placeholder is inserted at the cursor. A live preview of the rendered text is shown under the field.
+
 ### Sound
 
 The sound plays once when the banner appears (including re-appearing), not on page load or on a value change. Without `sound_url` it is a short tone made with Web Audio. Browsers (especially mobile ones) may block audio until you interact with the dashboard; the card then keeps working without errors.

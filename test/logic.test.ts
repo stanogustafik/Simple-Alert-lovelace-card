@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { conditionMet, validateConfig, ConfigError } from "../src/logic/condition";
+import { buildPlaceholder, insertAt } from "../src/logic/insert";
 import { referencedEntities, renderMessage } from "../src/logic/template";
 import { AlertEngine, type Storage, type Clock } from "../src/logic/engine";
 import type { AlertConfig } from "../src/logic/types";
@@ -43,6 +44,21 @@ describe("validateConfig", () => {
     expect(() => validateConfig({ entity: "sensor.a", state: "x", above: 1 })).toThrow(/state_and_threshold/);
     expect(() => validateConfig({ entity: "sensor.a" })).toThrow(/condition_required/);
     expect(() => validateConfig({ entity: "sensor.a", trigger: "change" })).not.toThrow();
+  });
+});
+
+describe("editor insert helper", () => {
+  it("builds placeholders", () => {
+    expect(buildPlaceholder("sensor.x", "state")).toBe("{entity:sensor.x}");
+    expect(buildPlaceholder("sensor.x", "value")).toBe("{entity:sensor.x:value}");
+    expect(buildPlaceholder("sensor.x", "name")).toBe("{entity:sensor.x:name}");
+    expect(buildPlaceholder("sensor.x", "attr", " eta ")).toBe("{entity:sensor.x:attr:eta}");
+  });
+  it("inserts at cursor, over selection or at the end", () => {
+    expect(insertAt("Ends: !", "X", 6, 6)).toEqual({ text: "Ends: X!", cursor: 7 });
+    expect(insertAt("abcdef", "X", 1, 4).text).toBe("aXef");
+    expect(insertAt("abc", "X").text).toBe("abcX");
+    expect(insertAt("abc", "X", 99, 99).text).toBe("abcX");
   });
 });
 
