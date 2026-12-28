@@ -656,6 +656,7 @@ var ct = {
 	condition_required: "Configuration error: set `state`, `above` or `below` for this entity.",
 	entity_missing: "Entity not found",
 	close: "Close",
+	preview: "Preview",
 	snooze_for: "Snooze for {t}",
 	snooze_until_clear: "Until the problem clears",
 	details: "Entity details",
@@ -711,6 +712,7 @@ var ct = {
 	condition_required: "Chyba konfigurácie: pre túto entitu nastav `state`, `above` alebo `below`.",
 	entity_missing: "Entita sa nenašla",
 	close: "Zavrieť",
+	preview: "Náhľad",
 	snooze_for: "Odložiť o {t}",
 	snooze_until_clear: "Do vyriešenia problému",
 	details: "Detail entity",
@@ -1100,11 +1102,13 @@ var rn = {
 			_visible: { state: !0 },
 			_error: { state: !0 },
 			_fg: { state: !0 },
-			preview: { type: Boolean }
+			preview: { type: Boolean },
+			editMode: { type: Boolean },
+			_domEdit: { state: !0 }
 		};
 	}
 	constructor() {
-		super(), this._evaluated = !1, this._lastAppear = 0, this._dialogOpen = !1, this._onKey = (e) => {
+		super(), this.connectedWhileHidden = !0, this._evaluated = !1, this._lastAppear = 0, this._dialogOpen = !1, this._onKey = (e) => {
 			e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && (e.preventDefault(), this._onTap());
 		}, this._onClose = (e) => {
 			e.stopPropagation();
@@ -1112,7 +1116,7 @@ var rn = {
 			(t.trigger ?? "condition") === "change" ? this._engine?.dismiss() : this._engine?.snooze(n);
 		}, this._onTap = () => {
 			let e = this._config;
-			if (e && !this.preview) switch (e.tap_action ?? "popup") {
+			if (e && !this._isPreview) switch (e.tap_action ?? "popup") {
 				case "none": return;
 				case "more-info":
 					this._moreInfo();
@@ -1124,7 +1128,7 @@ var rn = {
 			}
 		}, this._closeDialog = () => {
 			this._dialogHost && (G(L, this._dialogHost.shadowRoot), this._dialogHost.remove(), this._dialogHost = void 0, this._dialogOpen = !1);
-		}, this._visible = !1, this._fg = "#fff", this.preview = !1;
+		}, this._visible = !1, this._fg = "#fff", this.preview = !1, this.editMode = !1, this._domEdit = !1;
 	}
 	static getConfigElement() {
 		return document.createElement("simple-alert-card-editor");
@@ -1177,6 +1181,7 @@ var rn = {
 	set hass(e) {
 		let t = Z(this._hass);
 		if (this._hass = e, !this._config || !this._engine) return;
+		this._shown() || this._detectEdit();
 		let n = e.states[this._config.entity];
 		n === this._entity && this._evaluated ? t !== Z(e) && this.requestUpdate() : (this._entity = n, this._evaluate());
 	}
@@ -1217,23 +1222,34 @@ var rn = {
 	}
 	_maybeSound() {
 		let e = this._engine;
-		e && this._config && e.appearCount !== this._lastAppear && (this._lastAppear = e.appearCount, this._config.sound && !this.preview && e.visible && dt(this._config.sound_url, this._config.sound_volume ?? .4));
+		e && this._config && e.appearCount !== this._lastAppear && (this._lastAppear = e.appearCount, this._config.sound && !this._isPreview && e.visible && dt(this._config.sound_url, this._config.sound_volume ?? .4));
+	}
+	get _isPreview() {
+		return this.preview || this.editMode || this._domEdit;
+	}
+	_detectEdit() {
+		let e = this, t = !1;
+		for (let n = 0; e && n < 40 && !t; n++) {
+			let n = e, r = n.localName;
+			(r === "hui-card-edit-mode" || r === "hui-card-options" || r === "hui-card-preview" || r === "hui-card" && n.preview) && (t = !0), e = n.parentNode ?? e.host ?? null;
+		}
+		t !== this._domEdit && (this._domEdit = t, this._applyHidden());
 	}
 	_shown() {
-		return this.preview || this._visible || !!this._error;
+		return this._isPreview || this._visible || !!this._error;
 	}
 	_applyHidden() {
 		let e = this._shown();
 		this.hidden !== !e && (this.toggleAttribute("hidden", !e), this.style.setProperty("display", e ? "" : "none"), Q(this, "card-visibility-changed", { value: e }));
 	}
 	willUpdate(e) {
-		e.has("preview") && this._applyHidden();
+		(e.has("preview") || e.has("editMode") || e.has("_domEdit")) && this._applyHidden();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), this._engine?.destroy(), this._closeDialog();
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._config && this._hass && this._engine && this._evaluate();
+		super.connectedCallback(), this._detectEdit(), this._config && this._hass && this._engine && this._evaluate();
 	}
 	updated() {
 		let e = this.renderRoot.querySelector(".banner");
@@ -1297,7 +1313,7 @@ var rn = {
 		if (this._error) return F`<ha-card><div class="error">${this._error}</div></ha-card>`;
 		let e = this._config;
 		if (!e || !this._shown()) return L;
-		let t = e.size === "compact", n = !this._entity, r = this._icon(), i = e.dismissible !== !1 && !this.preview, a = (e.tap_action ?? "popup") !== "none" && !this.preview;
+		let t = e.size === "compact", n = !this._entity, r = this._icon(), i = e.dismissible !== !1 && !this._isPreview, a = (e.tap_action ?? "popup") !== "none" && !this._isPreview;
 		return F`
       <ha-card class=${t ? "compact" : ""}>
         <div
@@ -1310,6 +1326,7 @@ var rn = {
         >
           ${r ? F`<ha-icon class="icon" .icon=${r}></ha-icon>` : L}
           <span class="text">${n ? `${e.entity}: ${this._t("entity_missing")}` : this._text()}</span>
+          ${this._isPreview && !this._visible ? F`<span class="badge">${this._t("preview")}</span>` : L}
           ${i ? F`<button class="close" aria-label=${this._t("close")} title=${this._t("close")} @click=${this._onClose}>
                 <ha-icon .icon=${"mdi:close"}></ha-icon>
               </button>` : L}
@@ -1442,7 +1459,7 @@ var rn = {
     }
   `;
 	}
-}, sn = "\n  .scrim { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;\n    background: rgba(0,0,0,0.5); padding: 16px; box-sizing: border-box; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }\n  .dialog { width: min(420px, 100%); max-height: 90vh; overflow: auto; border-radius: var(--ha-card-border-radius, 12px);\n    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }\n  .head { padding: 16px; font-size: 1.15rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }\n  .body { padding: 12px 16px 0; }\n  .sub { color: var(--secondary-text-color, #727272); margin-bottom: 8px; }\n  .label { font-weight: 600; margin: 4px 0; }\n  .solution { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }\n  .actions { display: flex; flex-direction: column; gap: 8px; padding: 16px; }\n  .btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 500;\n    border: 1px solid var(--divider-color, #ccc); background: transparent; color: var(--primary-text-color, #212121); }\n  .btn.primary { background: var(--primary-color, #03a9f4); border-color: transparent; color: var(--text-primary-color, #fff); }\n  .btn:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }\n";
+}, sn = "\n  .badge { flex: none; font-size: 0.7em; opacity: 0.8; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }\n  .scrim { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;\n    background: rgba(0,0,0,0.5); padding: 16px; box-sizing: border-box; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }\n  .dialog { width: min(420px, 100%); max-height: 90vh; overflow: auto; border-radius: var(--ha-card-border-radius, 12px);\n    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }\n  .head { padding: 16px; font-size: 1.15rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }\n  .body { padding: 12px 16px 0; }\n  .sub { color: var(--secondary-text-color, #727272); margin-bottom: 8px; }\n  .label { font-weight: 600; margin: 4px 0; }\n  .solution { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }\n  .actions { display: flex; flex-direction: column; gap: 8px; padding: 16px; }\n  .btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 500;\n    border: 1px solid var(--divider-color, #ccc); background: transparent; color: var(--primary-text-color, #212121); }\n  .btn.primary { background: var(--primary-color, #03a9f4); border-color: transparent; color: var(--text-primary-color, #fff); }\n  .btn:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }\n";
 customElements.get("simple-alert-card") || customElements.define("simple-alert-card", on), window.customCards = window.customCards || [], window.customCards.some((e) => e.type === "simple-alert-card") || window.customCards.push({
 	type: "simple-alert-card",
 	name: "Simple Alert Card",
