@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing, render, type PropertyValues, type TemplateResult } from "lit";
 import { AlertEngine, realClock } from "./logic/engine";
 import { ConfigError, validateConfig } from "./logic/condition";
-import { renderMessage } from "./logic/template";
+import { referencedEntities, renderMessage } from "./logic/template";
 import type { AlertConfig, EntityLike, StyleName } from "./logic/types";
 import { fireEvent, hassLang, type Hass } from "./hass";
 import { formatMinutes, localizer } from "./localize";
@@ -126,6 +126,8 @@ export class SimpleAlertCard extends LitElement {
     this._config = valid;
     this._engine?.destroy();
     this._engine = new AlertEngine(valid, this._storageKey(valid), safeStorage(), realClock, () => this._onEngineChange());
+    this._refs = referencedEntities(valid.message);
+    this._refStates = [];
     this._evaluated = false;
     if (this._hass) this._evaluate();
     this._applyHidden();
@@ -138,7 +140,7 @@ export class SimpleAlertCard extends LitElement {
     if (!this._shown()) this._detectEdit();
     const entity = hass.states[this._config.entity];
     if (entity === this._entity && this._evaluated) {
-      if (lang !== hassLang(hass)) this.requestUpdate();
+      if (lang !== hassLang(hass) || this._refsChanged(hass)) this.requestUpdate();
       return;
     }
     this._entity = entity;
@@ -266,6 +268,22 @@ export class SimpleAlertCard extends LitElement {
     return localizer(hassLang(this._hass));
   }
 
+  private _lookup = (id: string) => this._hass?.states[id];
+  private _refs: string[] = [];
+  private _refStates: unknown[] = [];
+
+  private _refsChanged(hass: Hass): boolean {
+    let changed = false;
+    this._refs.forEach((id, i) => {
+      const st = hass.states[id];
+      if (this._refStates[i] !== st) {
+        this._refStates[i] = st;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   private _name(): string {
     const a = this._entity?.attributes.friendly_name;
     return typeof a === "string" ? a : (this._config?.entity ?? "");
@@ -277,7 +295,7 @@ export class SimpleAlertCard extends LitElement {
       const state = renderMessage("{state}", { entity: this._entity, name: this._name() });
       return `${this._name()}: ${state}`;
     }
-    return renderMessage(c.message, { entity: this._entity, name: this._name() });
+    return renderMessage(c.message, { entity: this._entity, name: this._name(), lookup: this._lookup });
   }
 
   private _icon(): string | undefined {
