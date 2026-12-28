@@ -1,99 +1,103 @@
 # Simple Alert Card
 
-Nenápadná jednoriadková karta pre Home Assistant (Lovelace). Ukáže sa ako farebný pás, keď platí podmienka na jednej entite, a inak je skrytá a nezaberá miesto. Ťuknutím otvoríš popup s riešením, navigáciou a odložením problému. / *A one-line alert banner for Lovelace: hidden when idle, tap for a popup with solution, navigation and snooze.*
+**English** · [Slovenčina](README_sk.md)
 
-## Inštalácia
+A discreet one-line alert card for Home Assistant (Lovelace). It shows up as a coloured banner while a condition on a single entity holds, and is hidden and takes no space otherwise. Tap it to open a popup with a solution, navigation and snooze.
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → pridaj `https://github.com/stanogustafik/Simple-Alert-lovelace-card` ako *Dashboard* → nainštaluj Simple Alert Card.
+## Installation
 
-**Ručne:** skopíruj `dist/simple-alert-card.js` do `/config/www/` a pridaj zdroj v Nastavenia → Dashboardy → ⋮ → Zdroje: URL `/local/simple-alert-card.js`, typ *JavaScript module*. Po zmene súboru obnov stránku bez cache.
+**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → add `https://github.com/stanogustafik/Simple-Alert-lovelace-card` as *Dashboard* → install Simple Alert Card.
 
-## Konfigurácia
+**Manual:** copy `dist/simple-alert-card.js` to `/config/www/` and add a resource in Settings → Dashboards → ⋮ → Resources: URL `/local/simple-alert-card.js`, type *JavaScript module*. After changing the file, reload the page without cache.
+
+## Configuration
 
 ```yaml
 type: custom:simple-alert-card
-entity: sensor.studna_hladina
+entity: sensor.well_level
 below: 10
-message: "Studňa má málo vody: {state}"
+message: "The well is low on water: {state}"
 style: error            # error | warning | info | success
 tap_action: popup
 popup:
   solution: |
-    1. Skontroluj čerpadlo.
-    2. Doplň vodu.
-  navigate_path: /lovelace/zavlaha
-  navigate_label: Zavlažovanie
+    1. Check the pump.
+    2. Refill the water.
+  navigate_path: /lovelace/irrigation
+  navigate_label: Irrigation
   snooze: [60, 120]
 ```
 
-| Možnosť | Popis |
+| Option | Description |
 |---|---|
-| `entity` | Povinná. Jedna entita. |
-| `trigger` | `condition` (predvolené) alebo `change`. |
-| `state` | Stav alebo zoznam stavov (`"on"`, `["open", "tilted"]`). Nedá sa kombinovať s `above`/`below`. |
-| `above`, `below` | Číselné prahy, porovnanie je ostré (rovnosť nespúšťa). Dajú sa použiť spolu. |
-| `message` | Text. Premenné `{state}` (s jednotkou), `{value}`, `{name}`, `{attr:názov}`. Bez textu sa ukáže názov a stav. Vkladá sa vždy ako text, nie HTML. |
-| `style` | Pripravená farba: `error` (predvolené), `warning`, `info`, `success`. |
-| `color` | Vlastná CSS farba alebo premenná témy, prebije `style`. Farba textu sa volí automaticky podľa jasu pozadia. |
-| `icon` | Napr. `mdi:water-alert`. |
-| `size` | `normal` alebo `compact` (malý pás). |
-| `tap_action` | `popup` (predvolené), `more-info` (iba detail entity), `navigate` (použije `popup.navigate_path`), `none`. |
-| `dismissible` | `false` skryje malé × (predvolene je zapnuté). × odloží problém o prvé trvanie zo `snooze`. |
-| `popup.title` | Nadpis popupu. |
-| `popup.solution` | Text riešenia alebo krokov. |
-| `popup.navigate_path`, `popup.navigate_label` | Tlačidlo na prechod na inú stránku. |
-| `popup.snooze` | Trvania odloženia v minútach (predvolene `[60, 120]`), `0` = do vyriešenia problému. |
-| `popup.more_info` | `false` skryje tlačidlo Detail entity. |
-| `auto_hide` | Len pri `trigger: change`: skrytie po N sekundách. |
-| `sound`, `sound_url`, `sound_volume` | Voliteľný zvuk (predvolene vypnutý), hlasitosť 0–1. |
+| `entity` | Required. A single entity. |
+| `trigger` | `condition` (default) or `change`. |
+| `state` | A state or a list of states (`"on"`, `["open", "tilted"]`). Cannot be combined with `above`/`below`. |
+| `above`, `below` | Numeric thresholds; the comparison is strict (equality does not trigger). They can be used together. |
+| `message` | Text. Variables: `{state}` (with unit), `{value}`, `{name}`, `{attr:name}`. Without it the entity name and state are shown. Always inserted as text, never as HTML. |
+| `style` | Preset colour: `error` (default), `warning`, `info`, `success`. |
+| `color` | Custom CSS colour or theme variable; overrides `style`. Text colour is picked automatically from the background brightness. |
+| `icon` | E.g. `mdi:water-alert`. |
+| `size` | `normal` or `compact` (small banner). |
+| `tap_action` | `popup` (default), `more-info` (entity details only), `navigate` (uses `popup.navigate_path`), `none`. |
+| `dismissible` | `false` hides the small × (on by default). × snoozes the problem for the first duration in `snooze`. |
+| `popup.title` | Popup title. |
+| `popup.solution` | Solution or steps text. |
+| `popup.navigate_path`, `popup.navigate_label` | Button that navigates to another page. |
+| `popup.snooze` | Snooze durations in minutes (default `[60, 120]`), `0` = until the problem clears. |
+| `popup.more_info` | `false` hides the entity details button. |
+| `auto_hide` | Only with `trigger: change`: hide after N seconds. |
+| `sound`, `sound_url`, `sound_volume` | Optional sound (off by default), volume 0–1. |
 
-### Správanie
+The UI language follows your Home Assistant language: English by default, Slovak is available too.
 
-- **`condition`:** pás sa zobrazí, kým podmienka platí, a zmizne hneď po jej skončení. Pri odložení sa skryje na zvolený čas. Zmena hodnoty ho predčasne neotvorí. Po uplynutí času sa vráti, ak podmienka stále platí. Keď podmienka pominie, odloženie sa zruší.
-- **`change`:** pás sa ukáže pri každej zmene stavu (nie pri zmene atribútov ani pri prvom načítaní) a zostane do zavretia alebo `auto_hide`. Prechody do/zo `unavailable`/`unknown` ho nespúšťajú, kým ich nevypíšeš v `state`.
-- Odloženie sa ukladá v `localStorage` prehliadača, takže platí len na danom zariadení a prežije obnovenie stránky. Karty sú nezávislé.
-- V režime úprav dashboardu je pás vždy viditeľný a bez zvuku.
-- Neexistujúca entita kartu nezhodí, ukáže „Entita sa nenašla“. Neplatná konfigurácia vypíše zrozumiteľnú chybu.
+### Behaviour
 
-### Zvuk
+- **`condition`:** the banner is shown while the condition holds and disappears as soon as it stops. When snoozed it hides for the chosen time; a value change does not reopen it early. After the time passes it returns if the condition still holds. Once the condition clears, the snooze is reset.
+- **`change`:** the banner appears on every state change (not on attribute changes or on first load) and stays until closed or `auto_hide`. Transitions to/from `unavailable`/`unknown` do not trigger it unless you list them in `state`.
+- Snoozing is stored in the browser's `localStorage`, so it applies only to that device and survives a page reload. Cards are independent.
+- **Dashboard edit mode:** the banner is always visible so you can see, select and edit it. It is drawn as it would look when active, with a small "Preview" label, plays no sound and is not interactive.
+- A missing entity does not break the card; it shows "Entity not found". An invalid configuration prints a clear error.
 
-Zvuk sa prehrá raz pri objavení pásu (aj pri opätovnom), nie pri načítaní stránky ani pri zmene hodnoty. Bez `sound_url` je to krátky tón cez Web Audio. Prehliadače (hlavne mobilné) môžu zvuk zablokovať, kým s dashboardom neinteragovaš. Karta vtedy funguje ďalej bez chyby.
+### Sound
 
-### Príklady
+The sound plays once when the banner appears (including re-appearing), not on page load or on a value change. Without `sound_url` it is a short tone made with Web Audio. Browsers (especially mobile ones) may block audio until you interact with the dashboard; the card then keeps working without errors.
+
+### Examples
 
 ```yaml
-# Chladnička otvorená
+# Fridge door open
 type: custom:simple-alert-card
-entity: binary_sensor.chladnicka_dvere
+entity: binary_sensor.fridge_door
 state: "on"
-message: "Chladnička je otvorená"
+message: "The fridge is open"
 icon: mdi:fridge-alert
 popup:
-  solution: Zavri dvere.
+  solution: Close the door.
 ```
 
 ```yaml
-# Malý pás: senzor nedostupný
+# Compact banner: sensor unavailable
 type: custom:simple-alert-card
-entity: sensor.obyvacka_teplota
+entity: sensor.living_room_temperature
 state: unavailable
 size: compact
 style: error
-message: "Obývačka - senzor nedostupný!"
+message: "Living room sensor unavailable!"
 tap_action: more-info
 ```
 
 ```yaml
-# Informácia pri zmene, skryje sa po 30 s
+# Info on change, hides after 30 s
 type: custom:simple-alert-card
 entity: update.esphome
 trigger: change
 style: info
-message: "Aktualizujú sa zariadenia ESPHome"
+message: "ESPHome devices are updating"
 auto_hide: 30
 ```
 
-## Vývoj
+## Development
 
 ```
 npm install
@@ -101,4 +105,4 @@ npm test        # Vitest
 npm run build   # dist/simple-alert-card.js
 ```
 
-Logika zobrazenia a odloženia je v `src/logic/` bez závislosti na UI a je pokrytá testami s falošným časom.
+The display and snooze logic lives in `src/logic/`, is independent of the UI and is covered by tests with a fake clock.

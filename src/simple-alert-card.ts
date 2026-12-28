@@ -42,14 +42,43 @@ export class SimpleAlertCard extends LitElement {
     _visible: { state: true },
     _error: { state: true },
     _fg: { state: true },
-    preview: { type: Boolean },
+    _domEdit: { state: true },
   };
 
   declare _config?: AlertConfig;
   declare _visible: boolean;
   declare _error?: string;
   declare _fg: string;
-  declare preview: boolean;
+  private _preview = false;
+  private _editMode = false;
+
+  // Plain accessors (not Lit properties): hui-card sets these right after `hass`, and the visibility
+  // must be updated synchronously. A Lit update is deferred until the element is first connected, and
+  // hui-card removes a hidden card from the DOM before that, so an async update would never run.
+  get preview(): boolean {
+    return this._preview;
+  }
+  set preview(v: boolean) {
+    v = !!v;
+    if (v === this._preview) return;
+    this._preview = v;
+    this._applyHidden();
+    this.requestUpdate();
+  }
+  get editMode(): boolean {
+    return this._editMode;
+  }
+  set editMode(v: boolean) {
+    v = !!v;
+    if (v === this._editMode) return;
+    this._editMode = v;
+    this._applyHidden();
+    this.requestUpdate();
+  }
+  declare _domEdit: boolean;
+
+  /** Tells HA's hui-card to keep this element mounted while hidden, so it can reappear / show in edit mode. */
+  connectedWhileHidden = true;
 
   private _hass?: Hass;
   private _entity?: EntityLike;
@@ -63,7 +92,7 @@ export class SimpleAlertCard extends LitElement {
     super();
     this._visible = false;
     this._fg = "#fff";
-    this.preview = false;
+    this._domEdit = false;
   }
 
   static getConfigElement(): HTMLElement {
@@ -101,6 +130,7 @@ export class SimpleAlertCard extends LitElement {
     const lang = hassLang(this._hass);
     this._hass = hass;
     if (!this._config || !this._engine) return;
+    if (!this._shown()) this._detectEdit();
     const entity = hass.states[this._config.entity];
     if (entity === this._entity && this._evaluated) {
       if (lang !== hassLang(hass)) this.requestUpdate();
@@ -153,14 +183,36 @@ export class SimpleAlertCard extends LitElement {
     if (!e || !this._config) return;
     if (e.appearCount !== this._lastAppear) {
       this._lastAppear = e.appearCount;
-      if (this._config.sound && !this.preview && e.visible) {
+      if (this._config.sound && !this._isPreview && e.visible) {
         playSound(this._config.sound_url, this._config.sound_volume ?? 0.4);
       }
     }
   }
 
+  /** True when shown only as an edit-mode / editor preview (always visible, silent, not interactive). */
+  private get _isPreview(): boolean {
+    return this._preview || this._editMode || this._domEdit;
+  }
+
+  /** Fallback detection of dashboard edit mode via the DOM wrappers HA puts around cards while editing. */
+  private _detectEdit(): void {
+    let node: Node | null = this;
+    let found = false;
+    for (let i = 0; node && i < 40 && !found; i++) {
+      const el = node as HTMLElement;
+      const tag = el.localName;
+      if (tag === "hui-card-edit-mode" || tag === "hui-card-options" || tag === "hui-card-preview") found = true;
+      else if (tag === "hui-card" && (el as unknown as { preview?: boolean }).preview) found = true;
+      node = el.parentNode ?? (node as ShadowRoot).host ?? null;
+    }
+    if (found !== this._domEdit) {
+      this._domEdit = found;
+      this._applyHidden();
+    }
+  }
+
   private _shown(): boolean {
-    return this.preview || this._visible || !!this._error;
+    return this._isPreview || this._visible || !!this._error;
   }
 
   private _applyHidden(): void {
@@ -172,7 +224,7 @@ export class SimpleAlertCard extends LitElement {
   }
 
   protected willUpdate(changed: PropertyValues): void {
-    if (changed.has("preview")) this._applyHidden();
+    if (changed.has("_domEdit")) this._applyHidden();
   }
 
   disconnectedCallback(): void {
@@ -183,6 +235,7 @@ export class SimpleAlertCard extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    this._detectEdit();
     if (this._config && this._hass && this._engine) this._evaluate();
   }
 
@@ -234,9 +287,9 @@ export class SimpleAlertCard extends LitElement {
     const compact = c.size === "compact";
     const missing = !this._entity;
     const icon = this._icon();
-    const closable = c.dismissible !== false && !this.preview;
+    const closable = c.dismissible !== false && !this._isPreview;
     const tap = c.tap_action ?? "popup";
-    const interactive = tap !== "none" && !this.preview;
+    const interactive = tap !== "none" && !this._isPreview;
     return html`
       <ha-card class=${compact ? "compact" : ""}>
         <div
@@ -249,6 +302,9 @@ export class SimpleAlertCard extends LitElement {
         >
           ${icon ? html`<ha-icon class="icon" .icon=${icon}></ha-icon>` : nothing}
           <span class="text">${missing ? `${c.entity}: ${this._t("entity_missing")}` : this._text()}</span>
+          ${this._isPreview && !this._visible
+            ? html`<span class="badge">${this._t("preview")}</span>`
+            : nothing}
           ${closable
             ? html`<button class="close" aria-label=${this._t("close")} title=${this._t("close")} @click=${this._onClose}>
                 <ha-icon .icon=${"mdi:close"}></ha-icon>
@@ -278,7 +334,7 @@ export class SimpleAlertCard extends LitElement {
 
   private _onTap = (): void => {
     const c = this._config;
-    if (!c || this.preview) return;
+    if (!c || this._isPreview) return;
     switch (c.tap_action ?? "popup") {
       case "none":
         return;
@@ -444,6 +500,7 @@ export class SimpleAlertCard extends LitElement {
 }
 
 const DIALOG_CSS = `
+  .badge { flex: none; font-size: 0.7em; opacity: 0.8; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
   .scrim { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
     background: rgba(0,0,0,0.5); padding: 16px; box-sizing: border-box; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
   .dialog { width: min(420px, 100%); max-height: 90vh; overflow: auto; border-radius: var(--ha-card-border-radius, 12px);
