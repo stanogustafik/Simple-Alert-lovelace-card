@@ -1102,13 +1102,23 @@ var rn = {
 			_visible: { state: !0 },
 			_error: { state: !0 },
 			_fg: { state: !0 },
-			preview: { type: Boolean },
-			editMode: { type: Boolean },
 			_domEdit: { state: !0 }
 		};
 	}
+	get preview() {
+		return this._preview;
+	}
+	set preview(e) {
+		(e = !!e) !== this._preview && (this._preview = e, this._applyHidden(), this.requestUpdate());
+	}
+	get editMode() {
+		return this._editMode;
+	}
+	set editMode(e) {
+		(e = !!e) !== this._editMode && (this._editMode = e, this._applyHidden(), this.requestUpdate());
+	}
 	constructor() {
-		super(), this.connectedWhileHidden = !0, this._evaluated = !1, this._lastAppear = 0, this._dialogOpen = !1, this._onKey = (e) => {
+		super(), this._preview = !1, this._editMode = !1, this.connectedWhileHidden = !0, this._evaluated = !1, this._lastAppear = 0, this._dialogOpen = !1, this._onKey = (e) => {
 			e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && (e.preventDefault(), this._onTap());
 		}, this._onClose = (e) => {
 			e.stopPropagation();
@@ -1128,7 +1138,7 @@ var rn = {
 			}
 		}, this._closeDialog = () => {
 			this._dialogHost && (G(L, this._dialogHost.shadowRoot), this._dialogHost.remove(), this._dialogHost = void 0, this._dialogOpen = !1);
-		}, this._visible = !1, this._fg = "#fff", this.preview = !1, this.editMode = !1, this._domEdit = !1;
+		}, this._visible = !1, this._fg = "#fff", this._domEdit = !1;
 	}
 	static getConfigElement() {
 		return document.createElement("simple-alert-card-editor");
@@ -1225,7 +1235,7 @@ var rn = {
 		e && this._config && e.appearCount !== this._lastAppear && (this._lastAppear = e.appearCount, this._config.sound && !this._isPreview && e.visible && dt(this._config.sound_url, this._config.sound_volume ?? .4));
 	}
 	get _isPreview() {
-		return this.preview || this.editMode || this._domEdit;
+		return this._preview || this._editMode || this._domEdit;
 	}
 	_detectEdit() {
 		let e = this, t = !1;
@@ -1243,7 +1253,7 @@ var rn = {
 		this.hidden !== !e && (this.toggleAttribute("hidden", !e), this.style.setProperty("display", e ? "" : "none"), Q(this, "card-visibility-changed", { value: e }));
 	}
 	willUpdate(e) {
-		(e.has("preview") || e.has("editMode") || e.has("_domEdit")) && this._applyHidden();
+		e.has("_domEdit") && this._applyHidden();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), this._engine?.destroy(), this._closeDialog();

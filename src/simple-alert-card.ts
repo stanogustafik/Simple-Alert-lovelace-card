@@ -42,8 +42,6 @@ export class SimpleAlertCard extends LitElement {
     _visible: { state: true },
     _error: { state: true },
     _fg: { state: true },
-    preview: { type: Boolean },
-    editMode: { type: Boolean },
     _domEdit: { state: true },
   };
 
@@ -51,8 +49,32 @@ export class SimpleAlertCard extends LitElement {
   declare _visible: boolean;
   declare _error?: string;
   declare _fg: string;
-  declare preview: boolean;
-  declare editMode: boolean;
+  private _preview = false;
+  private _editMode = false;
+
+  // Plain accessors (not Lit properties): hui-card sets these right after `hass`, and the visibility
+  // must be updated synchronously. A Lit update is deferred until the element is first connected, and
+  // hui-card removes a hidden card from the DOM before that, so an async update would never run.
+  get preview(): boolean {
+    return this._preview;
+  }
+  set preview(v: boolean) {
+    v = !!v;
+    if (v === this._preview) return;
+    this._preview = v;
+    this._applyHidden();
+    this.requestUpdate();
+  }
+  get editMode(): boolean {
+    return this._editMode;
+  }
+  set editMode(v: boolean) {
+    v = !!v;
+    if (v === this._editMode) return;
+    this._editMode = v;
+    this._applyHidden();
+    this.requestUpdate();
+  }
   declare _domEdit: boolean;
 
   /** Tells HA's hui-card to keep this element mounted while hidden, so it can reappear / show in edit mode. */
@@ -70,8 +92,6 @@ export class SimpleAlertCard extends LitElement {
     super();
     this._visible = false;
     this._fg = "#fff";
-    this.preview = false;
-    this.editMode = false;
     this._domEdit = false;
   }
 
@@ -171,7 +191,7 @@ export class SimpleAlertCard extends LitElement {
 
   /** True when shown only as an edit-mode / editor preview (always visible, silent, not interactive). */
   private get _isPreview(): boolean {
-    return this.preview || this.editMode || this._domEdit;
+    return this._preview || this._editMode || this._domEdit;
   }
 
   /** Fallback detection of dashboard edit mode via the DOM wrappers HA puts around cards while editing. */
@@ -204,7 +224,7 @@ export class SimpleAlertCard extends LitElement {
   }
 
   protected willUpdate(changed: PropertyValues): void {
-    if (changed.has("preview") || changed.has("editMode") || changed.has("_domEdit")) this._applyHidden();
+    if (changed.has("_domEdit")) this._applyHidden();
   }
 
   disconnectedCallback(): void {
