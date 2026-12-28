@@ -56,6 +56,16 @@ const en: Dict = {
   e_sound_volume: "Volume",
   e_unavailable: "Unavailable",
   e_unknown: "Unknown",
+  e_insert: "Insert value",
+  e_insert_entity: "Entity to insert",
+  e_insert_what: "What to insert",
+  e_insert_state: "State with unit",
+  e_insert_value: "Value without unit",
+  e_insert_name: "Name",
+  e_insert_attr: "Attribute",
+  e_insert_attr_name: "Attribute name",
+  e_insert_btn: "Insert into text",
+  e_preview: "Preview",
   e_test_sound: "Test sound",
 };
 
@@ -114,6 +124,16 @@ const sk: Dict = {
   e_sound_volume: "Hlasitosť",
   e_unavailable: "Nedostupné",
   e_unknown: "Neznáme",
+  e_insert: "Vložiť hodnotu",
+  e_insert_entity: "Entita na vloženie",
+  e_insert_what: "Čo vložiť",
+  e_insert_state: "Stav s jednotkou",
+  e_insert_value: "Hodnota bez jednotky",
+  e_insert_name: "Názov",
+  e_insert_attr: "Atribút",
+  e_insert_attr_name: "Názov atribútu",
+  e_insert_btn: "Vložiť do textu",
+  e_preview: "Náhľad",
   e_test_sound: "Vyskúšať zvuk",
 };
 

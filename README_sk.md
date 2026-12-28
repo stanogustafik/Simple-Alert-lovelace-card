@@ -57,6 +57,10 @@ popup:
 - V režime úprav dashboardu je pás vždy viditeľný (s drobným štítkom „Náhľad“), bez zvuku a bez interakcie, aby sa dal vybrať a upraviť.
 - Neexistujúca entita kartu nezhodí, ukáže „Entita sa nenašla“. Neplatná konfigurácia vypíše zrozumiteľnú chybu.
 
+### Editor: vloženie hodnoty
+
+Vo vizuálnom editore pod poľom Text je tlačidlo **Vložiť hodnotu**: vyberieš entitu a čo vložiť (stav s jednotkou, hodnotu, názov alebo atribút) a príslušná značka `{entity:...}` sa vloží na kurzor. Pod poľom je živý náhľad vyrenderovaného textu.
+
 ### Zvuk
 
 Zvuk sa prehrá raz pri objavení pásu (aj pri opätovnom), nie pri načítaní stránky ani pri zmene hodnoty. Bez `sound_url` je to krátky tón cez Web Audio. Prehliadače (hlavne mobilné) môžu zvuk zablokovať, kým s dashboardom neinteragovaš. Karta vtedy funguje ďalej bez chyby.
