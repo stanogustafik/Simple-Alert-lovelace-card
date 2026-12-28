@@ -7,6 +7,7 @@ import { fireEvent, hassLang, type Hass } from "./hass";
 import { formatMinutes, localizer } from "./localize";
 import { playSound } from "./sound";
 import "./simple-alert-card-editor";
+import { watchEditMode } from "./edit-mode";
 
 const STYLE_COLORS: Record<StyleName, string> = {
   error: "#c62828",
@@ -42,7 +43,6 @@ export class SimpleAlertCard extends LitElement {
     _visible: { state: true },
     _error: { state: true },
     _fg: { state: true },
-    _domEdit: { state: true },
   };
 
   declare _config?: AlertConfig;
@@ -75,7 +75,8 @@ export class SimpleAlertCard extends LitElement {
     this._applyHidden();
     this.requestUpdate();
   }
-  declare _domEdit: boolean;
+  private _domEdit = false;
+  private _unwatchEdit?: () => void;
 
   /** Tells HA's hui-card to keep this element mounted while hidden, so it can reappear / show in edit mode. */
   connectedWhileHidden = true;
@@ -92,7 +93,11 @@ export class SimpleAlertCard extends LitElement {
     super();
     this._visible = false;
     this._fg = "#fff";
-    this._domEdit = false;
+    // Register even if HA never attaches the element (it unmounts hidden cards). Deferred because
+    // elements must not get attributes inside the constructor.
+    queueMicrotask(() => {
+      this._unwatchEdit = watchEditMode(this);
+    });
   }
 
   static getConfigElement(): HTMLElement {
@@ -194,20 +199,33 @@ export class SimpleAlertCard extends LitElement {
     return this._preview || this._editMode || this._domEdit;
   }
 
-  /** Fallback detection of dashboard edit mode via the DOM wrappers HA puts around cards while editing. */
+  /** Called by the global edit-mode watcher (see edit-mode.ts). */
+  setGlobalEdit(value: boolean): void {
+    this._setDomEdit(value);
+  }
+
+  private _setDomEdit(v: boolean): void {
+    if (v === this._domEdit) return;
+    this._domEdit = v;
+    this._applyHidden();
+    this.requestUpdate();
+  }
+
+  /** Fallback: HA wrappers around the card in edit mode / editor preview (only works while attached). */
   private _detectEdit(): void {
     let node: Node | null = this;
-    let found = false;
-    for (let i = 0; node && i < 40 && !found; i++) {
+    for (let i = 0; node && i < 40; i++) {
       const el = node as HTMLElement;
       const tag = el.localName;
-      if (tag === "hui-card-edit-mode" || tag === "hui-card-options" || tag === "hui-card-preview") found = true;
-      else if (tag === "hui-card" && (el as unknown as { preview?: boolean }).preview) found = true;
+      if (tag === "hui-card-edit-mode" || tag === "hui-card-options" || tag === "hui-card-preview") {
+        this._setDomEdit(true);
+        return;
+      }
+      if (tag === "hui-card" && (el as unknown as { preview?: boolean }).preview) {
+        this._setDomEdit(true);
+        return;
+      }
       node = el.parentNode ?? (node as ShadowRoot).host ?? null;
-    }
-    if (found !== this._domEdit) {
-      this._domEdit = found;
-      this._applyHidden();
     }
   }
 
@@ -221,10 +239,6 @@ export class SimpleAlertCard extends LitElement {
     this.toggleAttribute("hidden", !shown);
     this.style.setProperty("display", shown ? "" : "none");
     fireEvent(this, "card-visibility-changed", { value: shown });
-  }
-
-  protected willUpdate(changed: PropertyValues): void {
-    if (changed.has("_domEdit")) this._applyHidden();
   }
 
   disconnectedCallback(): void {
