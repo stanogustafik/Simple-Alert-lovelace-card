@@ -1,6 +1,6 @@
 {
   "name": "simple-alert-card",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Simple one-line alert banner card for Home Assistant Lovelace",
   "private": true,
   "type": "module",

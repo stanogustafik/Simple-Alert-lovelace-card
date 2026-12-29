@@ -1,12 +1,29 @@
-# Simple Alert Card
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="Zapny Simple Alert Card">
+</p>
 
-**English** · [Slovenčina](README_sk.md)
+<h1 align="center">Zapny Simple Alert Card</h1>
 
-A discreet one-line alert card for Home Assistant (Lovelace). It shows up as a coloured banner while a condition on a single entity holds, and is hidden and takes no space otherwise. Tap it to open a popup with a solution, navigation and snooze.
+<p align="center">
+  <strong>English</strong> · <a href="README_sk.md">Slovenčina</a> · <a href="https://zapny.eu">zapny.eu</a>
+</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-simple-alert-card" alt="Release">
+</p>
+
+**Zapny Simple Alert Card** is a discreet one-line alert card for Home Assistant (Lovelace). It shows up as a coloured banner while a condition on a single entity holds, and is hidden and takes no space otherwise. Tap it to open a popup with a solution, navigation and snooze. Part of the [Zapny](https://zapny.eu) family: small, dependable add-ons for Home Assistant.
+
+## Screenshots
+
+| Light | Dark |
+|---|---|
+| ![](docs/screenshots/popup-light.png) | ![](docs/screenshots/popup-dark.png) |
 
 ## Installation
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → add `https://github.com/zapny-ha/zapny-simple-alert-card` as *Dashboard* → install Simple Alert Card.
+**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → add `https://github.com/zapny-ha/zapny-simple-alert-card` as *Dashboard* → install Zapny Simple Alert Card.
 
 **Manual:** copy `dist/simple-alert-card.js` to `/config/www/` and add a resource in Settings → Dashboards → ⋮ → Resources: URL `/local/simple-alert-card.js`, type *JavaScript module*. After changing the file, reload the page without cache.
 
@@ -123,3 +140,12 @@ tap_action: navigate
 popup:
   navigate_path: /lovelace-basic/kitchen
 ```
+
+## Support
+
+- Bugs and ideas: [Issues](https://github.com/zapny-ha/zapny-simple-alert-card/issues)
+- Please include your Home Assistant version, the card version and the browser console log.
+- Docs and news: [zapny.eu](https://zapny.eu)
+
+---
+<sub>Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa. / Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>
