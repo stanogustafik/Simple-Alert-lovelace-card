@@ -585,6 +585,6 @@ if (!window.customCards.some((c) => c.type === "simple-alert-card")) {
     name: "Simple Alert Card",
     description: "One-line alert banner with popup, snooze and optional sound.",
     preview: false,
-    documentationURL: "https://github.com/stanogustafik/Simple-Alert-lovelace-card",
+    documentationURL: "https://github.com/zapny-ha/zapny-simple-alert-card",
   });
 }

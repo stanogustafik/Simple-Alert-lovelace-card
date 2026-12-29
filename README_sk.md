@@ -6,7 +6,7 @@ Nenápadná jednoriadková karta pre Home Assistant (Lovelace). Ukáže sa ako f
 
 ## Inštalácia
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → pridaj `https://github.com/stanogustafik/Simple-Alert-lovelace-card` ako *Dashboard* → nainštaluj Simple Alert Card.
+**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → pridaj `https://github.com/zapny-ha/zapny-simple-alert-card` ako *Dashboard* → nainštaluj Simple Alert Card.
 
 **Ručne:** skopíruj `dist/simple-alert-card.js` do `/config/www/` a pridaj zdroj v Nastavenia → Dashboardy → ⋮ → Zdroje: URL `/local/simple-alert-card.js`, typ *JavaScript module*. Po zmene súboru obnov stránku bez cache.
 
