@@ -9,6 +9,8 @@ import { playSound } from "./sound";
 import "./simple-alert-card-editor";
 import { watchEditMode } from "./edit-mode";
 
+// Fixed hex values on purpose: these preset banner colours carry meaning
+// (error / warning / info / success) and must not follow the Zapny accent.
 const STYLE_COLORS: Record<StyleName, string> = {
   error: "#c62828",
   warning: "#c58a00",
@@ -333,7 +335,7 @@ export class SimpleAlertCard extends LitElement {
           @keydown=${this._onKey}
         >
           ${icon ? html`<ha-icon class="icon" .icon=${icon}></ha-icon>` : nothing}
-          <span class="text">${missing ? `${c.entity}: ${this._t("entity_missing")}` : this._text()}</span>
+          <span class="text" aria-live="polite">${missing ? `${c.entity}: ${this._t("entity_missing")}` : this._text()}</span>
           ${this._isPreview && !this._visible
             ? html`<span class="badge">${this._t("preview")}</span>`
             : nothing}
@@ -532,21 +534,33 @@ export class SimpleAlertCard extends LitElement {
 }
 
 const DIALOG_CSS = `
+  :host, .scrim {
+    --zapny-accent: var(--zapny-theme-accent, #FFB400); /* Zapny brand amber */
+    --zapny-on-accent: #0F1B2D; /* Zapny navy: always the text colour on amber */
+    --zapny-radius: var(--ha-card-border-radius, 12px);
+    --zapny-radius-s: 8px;
+    --zapny-border: var(--divider-color, #ccc);
+    --zapny-text: var(--primary-text-color, #212121);
+    --zapny-text-2: var(--secondary-text-color, #727272);
+  }
   .badge { flex: none; font-size: 0.7em; opacity: 0.8; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
   .scrim { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.5); padding: 16px; box-sizing: border-box; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
-  .dialog { width: min(420px, 100%); max-height: 90vh; overflow: auto; border-radius: var(--ha-card-border-radius, 12px);
-    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    background: rgba(0,0,0,0.5); padding: 16px; box-sizing: border-box; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
+    animation: zapny-in 0.2s ease-out; }
+  @keyframes zapny-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .scrim { animation: none; } }
+  .dialog { width: min(420px, 100%); max-height: 90vh; overflow: auto; border-radius: var(--zapny-radius);
+    background: var(--card-background-color, #fff); color: var(--zapny-text); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
   .head { padding: 16px; font-size: 1.15rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
   .body { padding: 12px 16px 0; }
-  .sub { color: var(--secondary-text-color, #727272); margin-bottom: 8px; }
+  .sub { color: var(--zapny-text-2); margin-bottom: 8px; }
   .label { font-weight: 600; margin: 4px 0; }
   .solution { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
   .actions { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
-  .btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 500;
-    border: 1px solid var(--divider-color, #ccc); background: transparent; color: var(--primary-text-color, #212121); }
-  .btn.primary { background: var(--primary-color, #03a9f4); border-color: transparent; color: var(--text-primary-color, #fff); }
-  .btn:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
+  .btn { min-height: 44px; padding: 8px 16px; border-radius: var(--zapny-radius-s); cursor: pointer; font: inherit; font-weight: 500;
+    border: 1px solid var(--zapny-border); background: transparent; color: var(--zapny-text); }
+  .btn.primary { background: var(--zapny-accent); border-color: transparent; color: var(--zapny-on-accent); }
+  .btn:focus-visible { outline: 2px solid var(--zapny-accent); outline-offset: 2px; }
 `;
 
 function hash(s: string): string {
@@ -582,7 +596,7 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "simple-alert-card")) {
   window.customCards.push({
     type: "simple-alert-card",
-    name: "Simple Alert Card",
+    name: "Zapny Simple Alert Card",
     description: "One-line alert banner with popup, snooze and optional sound.",
     preview: false,
     documentationURL: "https://github.com/zapny-ha/zapny-simple-alert-card",

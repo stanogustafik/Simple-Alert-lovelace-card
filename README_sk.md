@@ -1,12 +1,29 @@
-# Simple Alert Card
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="Zapny Simple Alert Card">
+</p>
 
-[English](README.md) · **Slovenčina**
+<h1 align="center">Zapny Simple Alert Card</h1>
 
-Nenápadná jednoriadková karta pre Home Assistant (Lovelace). Ukáže sa ako farebný pás, keď platí podmienka na jednej entite, a inak je skrytá a nezaberá miesto. Ťuknutím otvoríš popup s riešením, navigáciou a odložením problému. / *A one-line alert banner for Lovelace: hidden when idle, tap for a popup with solution, navigation and snooze.*
+<p align="center">
+  <a href="README.md">English</a> · <strong>Slovenčina</strong> · <a href="https://zapny.eu">zapny.eu</a>
+</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-simple-alert-card" alt="Release">
+</p>
+
+**Zapny Simple Alert Card** je nenápadná jednoriadková karta pre Home Assistant (Lovelace). Ukáže sa ako farebný pás, keď platí podmienka na jednej entite, a inak je skrytá a nezaberá miesto. Ťuknutím otvoríš popup s riešením, navigáciou a odložením problému. / *A one-line alert banner for Lovelace: hidden when idle, tap for a popup with solution, navigation and snooze.* Súčasť rodiny [Zapny](https://zapny.eu): malé, spoľahlivé doplnky pre Home Assistant.
+
+## Ukážky
+
+| Svetlá | Tmavá |
+|---|---|
+| ![](docs/screenshots/popup-light.png) | ![](docs/screenshots/popup-dark.png) |
 
 ## Inštalácia
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → pridaj `https://github.com/zapny-ha/zapny-simple-alert-card` ako *Dashboard* → nainštaluj Simple Alert Card.
+**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → pridaj `https://github.com/zapny-ha/zapny-simple-alert-card` ako *Dashboard* → nainštaluj Zapny Simple Alert Card.
 
 **Ručne:** skopíruj `dist/simple-alert-card.js` do `/config/www/` a pridaj zdroj v Nastavenia → Dashboardy → ⋮ → Zdroje: URL `/local/simple-alert-card.js`, typ *JavaScript module*. Po zmene súboru obnov stránku bez cache.
 
@@ -108,3 +125,12 @@ npm run build   # dist/simple-alert-card.js
 ```
 
 Logika zobrazenia a odloženia je v `src/logic/` bez závislosti na UI a je pokrytá testami s falošným časom.
+
+## Podpora
+
+- Chyby a nápady: [Issues](https://github.com/zapny-ha/zapny-simple-alert-card/issues)
+- Pri hlásení uveď verziu Home Assistantu, verziu karty a log z konzoly prehliadača.
+- Dokumentácia a novinky: [zapny.eu](https://zapny.eu)
+
+---
+<sub>Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa. / Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa.</sub>
