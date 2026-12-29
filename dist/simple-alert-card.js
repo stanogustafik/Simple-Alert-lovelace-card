@@ -1679,6 +1679,6 @@ customElements.get("simple-alert-card") || customElements.define("simple-alert-c
 	name: "Simple Alert Card",
 	description: "One-line alert banner with popup, snooze and optional sound.",
 	preview: !1,
-	documentationURL: "https://github.com/stanogustafik/Simple-Alert-lovelace-card"
+	documentationURL: "https://github.com/zapny-ha/zapny-simple-alert-card"
 });
 export { sr as SimpleAlertCard };

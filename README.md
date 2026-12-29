@@ -6,7 +6,7 @@ A discreet one-line alert card for Home Assistant (Lovelace). It shows up as a c
 
 ## Installation
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → add `https://github.com/stanogustafik/Simple-Alert-lovelace-card` as *Dashboard* → install Simple Alert Card.
+**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → add `https://github.com/zapny-ha/zapny-simple-alert-card` as *Dashboard* → install Simple Alert Card.
 
 **Manual:** copy `dist/simple-alert-card.js` to `/config/www/` and add a resource in Settings → Dashboards → ⋮ → Resources: URL `/local/simple-alert-card.js`, type *JavaScript module*. After changing the file, reload the page without cache.
 
