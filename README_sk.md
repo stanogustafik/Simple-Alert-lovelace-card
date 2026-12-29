@@ -27,10 +27,12 @@
 
 **Ručne:** skopíruj `dist/simple-alert-card.js` do `/config/www/` a pridaj zdroj v Nastavenia → Dashboardy → ⋮ → Zdroje: URL `/local/simple-alert-card.js`, typ *JavaScript module*. Po zmene súboru obnov stránku bez cache.
 
+> **Aktualizuješ z 0.5 alebo staršej?** Typ karty je teraz `custom:zapny-simple-alert-card`. Starý `custom:simple-alert-card` stále funguje ako zastaraný alias, ale zmeň `type:` v YAML, keď budeš môcť. Názov súboru `simple-alert-card.js` a URL zdroja zostávajú rovnaké, nič iné netreba meniť. Stav zavretia sa zachová.
+
 ## Konfigurácia
 
 ```yaml
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: sensor.studna_hladina
 below: 10
 message: "Studňa má málo vody: {state}"
@@ -86,7 +88,7 @@ Zvuk sa prehrá raz pri objavení pásu (aj pri opätovnom), nie pri načítaní
 
 ```yaml
 # Chladnička otvorená
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: binary_sensor.chladnicka_dvere
 state: "on"
 message: "Chladnička je otvorená"
@@ -97,7 +99,7 @@ popup:
 
 ```yaml
 # Malý pás: senzor nedostupný
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: sensor.obyvacka_teplota
 state: unavailable
 size: compact
@@ -108,7 +110,7 @@ tap_action: more-info
 
 ```yaml
 # Informácia pri zmene, skryje sa po 30 s
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: update.esphome
 trigger: change
 style: info

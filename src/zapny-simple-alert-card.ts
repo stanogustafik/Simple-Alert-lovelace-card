@@ -6,7 +6,7 @@ import type { AlertConfig, EntityLike, StyleName } from "./logic/types";
 import { fireEvent, hassLang, type Hass } from "./hass";
 import { formatMinutes, localizer } from "./localize";
 import { playSound } from "./sound";
-import "./simple-alert-card-editor";
+import { ZapnySimpleAlertCardEditor } from "./zapny-simple-alert-card-editor";
 import { watchEditMode } from "./edit-mode";
 
 // Fixed hex values on purpose: these preset banner colours carry meaning
@@ -39,7 +39,7 @@ function contrastText(bg: string): string {
   return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? "#fff" : "#000";
 }
 
-export class SimpleAlertCard extends LitElement {
+export class ZapnySimpleAlertCard extends LitElement {
   static properties = {
     _config: { state: true },
     _visible: { state: true },
@@ -103,13 +103,13 @@ export class SimpleAlertCard extends LitElement {
   }
 
   static getConfigElement(): HTMLElement {
-    return document.createElement("simple-alert-card-editor");
+    return document.createElement("zapny-simple-alert-card-editor");
   }
 
   static getStubConfig(hass?: Hass): AlertConfig {
     const ids = hass ? Object.keys(hass.states) : [];
     const entity = ids.find((i) => i.startsWith("binary_sensor.")) ?? ids[0] ?? "binary_sensor.example";
-    return { type: "custom:simple-alert-card", entity, message: "{name}: {state}", style: "warning" };
+    return { type: "custom:zapny-simple-alert-card", entity, message: "{name}: {state}", style: "warning" };
   }
 
   setConfig(config: AlertConfig): void {
@@ -585,7 +585,14 @@ function safeStorage() {
   };
 }
 
-if (!customElements.get("simple-alert-card")) customElements.define("simple-alert-card", SimpleAlertCard);
+if (!customElements.get("zapny-simple-alert-card")) customElements.define("zapny-simple-alert-card", ZapnySimpleAlertCard);
+
+// Deprecated alias: dashboards that still use `type: custom:simple-alert-card` keep working.
+// Not listed in window.customCards, so the card picker shows only the new type.
+class LegacySimpleAlertCard extends ZapnySimpleAlertCard {}
+class LegacySimpleAlertCardEditor extends ZapnySimpleAlertCardEditor {}
+if (!customElements.get("simple-alert-card")) customElements.define("simple-alert-card", LegacySimpleAlertCard);
+if (!customElements.get("simple-alert-card-editor")) customElements.define("simple-alert-card-editor", LegacySimpleAlertCardEditor);
 
 declare global {
   interface Window {
@@ -593,9 +600,9 @@ declare global {
   }
 }
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === "simple-alert-card")) {
+if (!window.customCards.some((c) => c.type === "zapny-simple-alert-card")) {
   window.customCards.push({
-    type: "simple-alert-card",
+    type: "zapny-simple-alert-card",
     name: "Zapny Simple Alert Card",
     description: "One-line alert banner with popup, snooze and optional sound.",
     preview: false,

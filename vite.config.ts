@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   build: {
     lib: {
-      entry: "src/simple-alert-card.ts",
+      entry: "src/zapny-simple-alert-card.ts",
       formats: ["es"],
       fileName: () => "simple-alert-card.js",
     },

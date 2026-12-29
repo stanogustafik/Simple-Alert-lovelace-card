@@ -18,7 +18,7 @@ function isNumeric(entity: { attributes: Record<string, unknown> } | undefined, 
   return false;
 }
 
-export class SimpleAlertCardEditor extends LitElement {
+export class ZapnySimpleAlertCardEditor extends LitElement {
   static properties = {
     hass: { attribute: false },
     _config: { state: true },
@@ -323,4 +323,4 @@ export class SimpleAlertCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get("simple-alert-card-editor")) customElements.define("simple-alert-card-editor", SimpleAlertCardEditor);
+if (!customElements.get("zapny-simple-alert-card-editor")) customElements.define("zapny-simple-alert-card-editor", ZapnySimpleAlertCardEditor);
