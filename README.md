@@ -27,10 +27,12 @@
 
 **Manual:** copy `dist/simple-alert-card.js` to `/config/www/` and add a resource in Settings → Dashboards → ⋮ → Resources: URL `/local/simple-alert-card.js`, type *JavaScript module*. After changing the file, reload the page without cache.
 
+> **Upgrading from 0.5 or older?** The card type is now `custom:zapny-simple-alert-card`. The old `custom:simple-alert-card` still works as a deprecated alias, but please change `type:` in your YAML when convenient. The file name `simple-alert-card.js` and the Resources URL are unchanged, so nothing else needs to be done. Dismissed state is kept.
+
 ## Configuration
 
 ```yaml
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: sensor.well_level
 below: 10
 message: "The well is low on water: {state}"
@@ -88,7 +90,7 @@ The sound plays once when the banner appears (including re-appearing), not on pa
 
 ```yaml
 # Fridge door open
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: binary_sensor.fridge_door
 state: "on"
 message: "The fridge is open"
@@ -99,7 +101,7 @@ popup:
 
 ```yaml
 # Compact banner: sensor unavailable
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: sensor.living_room_temperature
 state: unavailable
 size: compact
@@ -110,7 +112,7 @@ tap_action: more-info
 
 ```yaml
 # Info on change, hides after 30 s
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: update.esphome
 trigger: change
 style: info
@@ -131,7 +133,7 @@ The display and snooze logic lives in `src/logic/`, is independent of the UI and
 ### Example: alert on one sensor, show another
 
 ```yaml
-type: custom:simple-alert-card
+type: custom:zapny-simple-alert-card
 entity: sensor.dishwasher_operation_state
 state: run
 message: "Dishwasher finishes in: {entity:sensor.dishwasher_time_remaining}"
