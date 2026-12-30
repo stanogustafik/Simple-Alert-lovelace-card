@@ -149,5 +149,9 @@ popup:
 - Please include your Home Assistant version, the card version and the browser console log.
 - Docs and news: [zapny.eu](https://zapny.eu)
 
+## License
+
+[MIT](LICENSE). The built file includes [Lit](https://lit.dev), see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ---
 <sub>Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa. / Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>

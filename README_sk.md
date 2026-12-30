@@ -134,5 +134,9 @@ Logika zobrazenia a odloženia je v `src/logic/` bez závislosti na UI a je pokr
 - Pri hlásení uveď verziu Home Assistantu, verziu karty a log z konzoly prehliadača.
 - Dokumentácia a novinky: [zapny.eu](https://zapny.eu)
 
+## Licencia
+
+[MIT](LICENSE). Zostavený súbor obsahuje [Lit](https://lit.dev), pozri [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ---
 <sub>Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa. / Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa.</sub>
