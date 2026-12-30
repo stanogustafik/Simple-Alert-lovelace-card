@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-simple-alert-card" alt="Release">
 </p>
 
@@ -23,7 +23,7 @@
 
 ## Installation
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → add `https://github.com/zapny-ha/zapny-simple-alert-card` as *Dashboard* → install Zapny Simple Alert Card.
+**Marketplace:** Go to **Settings → Marketplace**, select **Add from link** and enter `https://github.com/zapny-ha/zapny-simple-alert-card`. Then install **Zapny Simple Alert Card**. On Home Assistant 2026.10 or older, add the same link in HACS under **Custom repositories**, type **Dashboard**.
 
 **Manual:** copy `dist/simple-alert-card.js` to `/config/www/` and add a resource in Settings → Dashboards → ⋮ → Resources: URL `/local/simple-alert-card.js`, type *JavaScript module*. After changing the file, reload the page without cache.
 

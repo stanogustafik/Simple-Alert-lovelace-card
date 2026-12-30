@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-simple-alert-card" alt="Release">
 </p>
 
@@ -23,7 +23,7 @@
 
 ## Inštalácia
 
-**HACS (Dashboard / Lovelace):** HACS → ⋮ → Custom repositories → pridaj `https://github.com/zapny-ha/zapny-simple-alert-card` ako *Dashboard* → nainštaluj Zapny Simple Alert Card.
+**Marketplace:** Otvor **Nastavenia → Marketplace**, vyber **Pridať z odkazu** a vlož `https://github.com/zapny-ha/zapny-simple-alert-card`. Potom nainštaluj **Zapny Simple Alert Card**. V Home Assistante 2026.10 a staršom pridaj ten istý odkaz v HACS cez **Vlastné repozitáre**, typ **Dashboard**.
 
 **Ručne:** skopíruj `dist/simple-alert-card.js` do `/config/www/` a pridaj zdroj v Nastavenia → Dashboardy → ⋮ → Zdroje: URL `/local/simple-alert-card.js`, typ *JavaScript module*. Po zmene súboru obnov stránku bez cache.
 
